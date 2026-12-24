@@ -190,19 +190,22 @@ app.get('/artist/:id', async (req, res) => {
     }
 
     const songsResult = await db.query(`
-      SELECT 
-        s.song_id, 
+      SELECT
+        s.song_id,
         s.title,
         s.upload_date,
         g.genre_name,
         al.album_name
-      FROM song s
-      JOIN performed_by pb ON s.song_id = pb.song_id
-      JOIN artist a ON pb.artist_id = a.artist_id
-      LEFT JOIN genre g ON s.genre_id = g.genre_id
-      LEFT JOIN album al ON s.album_id = al.album_id
-      WHERE a.artist_id = $1
-      ORDER BY s.upload_date DESC
+    FROM song s
+    LEFT JOIN genre g ON s.genre_id = g.genre_id
+    LEFT JOIN album al ON s.album_id = al.album_id
+    WHERE EXISTS (
+        SELECT 1
+        FROM performed_by pb
+        WHERE pb.song_id = s.song_id
+        AND pb.artist_id = $1
+    )
+    ORDER BY s.upload_date DESC;
     `, [artistId]);
 
     res.render('artist', {
