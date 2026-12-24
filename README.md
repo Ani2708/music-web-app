@@ -2,7 +2,7 @@
 
 A full-stack music catalogue built as a DBMS course project. It lets you browse songs, artists, albums, genres, comments and user-created playlists, all backed by a relational PostgreSQL schema.
 
-**Live demo:** [music-web-app-1.onrender.com](https://music-web-app-1.onrender.com)
+**Live demo:** [music-web-app-1.onrender.com](https://music-web-app-zfut.onrender.com)
 
 > The demo runs on Render's free tier, so the first load may take 30–60 seconds while the server wakes up.
 
