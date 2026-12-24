@@ -1,8 +1,5 @@
 require('dotenv').config();
 
-console.log("DB_USER:", process.env.DB_USER);
-console.log("DB_PASSWORD:", process.env.DB_PASSWORD);
-
 const express = require('express');
 const path = require('path');
 const app = express();
@@ -94,7 +91,9 @@ app.get('/song/:id', async (req, res) => {
     const songId = req.params.id;
     
     const songResult = await db.query(`
-      SELECT 
+      SELECT
+        s.song_id,
+        ar.artist_id, 
         s.title, 
         s.upload_date, 
         g.genre_name, 
@@ -128,7 +127,7 @@ app.get('/song/:id', async (req, res) => {
     res.render('song', {
       song: songResult.rows[0],
       comments: commentsResult.rows,
-      isOwner: true,
+      isOwner: process.env.ALLOW_DELETE === 'true',
       formatDate: (date) => new Date(date).toLocaleString()
     });
   } catch (err) {
@@ -183,7 +182,7 @@ app.get('/artist/:id', async (req, res) => {
     const artistId = req.params.id;
     
     const artistResult = await db.query(`
-      SELECT name, bio FROM artist WHERE artist_id = $1
+      SELECT name, country FROM artist WHERE artist_id = $1
     `, [artistId]);
 
     if (artistResult.rows.length === 0) {
@@ -218,6 +217,7 @@ app.get('/artist/:id', async (req, res) => {
 });
 
 app.post('/song/:id/delete', async (req, res) => {
+  if (process.env.ALLOW_DELETE !== 'true') return res.status(403).send('Deleting is disabled');
   try {
     await db.query('DELETE FROM comments WHERE song_id = $1', [req.params.id]);
     await db.query('DELETE FROM contains WHERE song_id = $1', [req.params.id]);

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+<head><title><%= artist.name %></title><link rel="stylesheet" href="/style.css"></head>
+<body>
+  <h1><%= artist.name %></h1>
+  <p><%= artist.country %></p>
+  <ul>
+    <% songs.forEach(song => { %>
+      <li><a href="/song/<%= song.song_id %>"><%= song.title %></a> (<%= formatDate(song.upload_date) %>)</li>
+    <% }) %>
+  </ul>
+  <a href="/">← Back to all songs</a>
+</body>
+</html>
